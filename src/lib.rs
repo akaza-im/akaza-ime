@@ -17,17 +17,26 @@ use windows::Win32::System::SystemServices::*;
 use crate::class_factory::AkazaClassFactory;
 use crate::guid::CLSID_AKAZA_TEXT_SERVICE;
 
+/// デバッグビルドのときだけ `%APPDATA%\akaza\ime_log.txt` に書く。
+#[cfg(debug_assertions)]
 pub fn dll_log(msg: &str) {
     use std::io::Write;
+    let path = dirs::data_dir()
+        .unwrap_or_else(|| std::path::PathBuf::from("."))
+        .join("akaza")
+        .join("ime_log.txt");
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(r"C:\dev\akaza-ime\ime_log.txt")
+        .open(&path)
     {
         let _ = writeln!(f, "{msg}");
         let _ = f.flush();
     }
 }
+
+#[cfg(not(debug_assertions))]
+pub fn dll_log(_msg: &str) {}
 
 #[no_mangle]
 pub extern "system" fn DllMain(
@@ -36,7 +45,6 @@ pub extern "system" fn DllMain(
     _reserved: *mut std::ffi::c_void,
 ) -> BOOL {
     if reason == DLL_PROCESS_ATTACH {
-        dll_log("DllMain: DLL_PROCESS_ATTACH");
         // パニックでホストプロセスを落とさないようにする
         std::panic::set_hook(Box::new(|info| {
             eprintln!("akaza-ime panic: {info}");

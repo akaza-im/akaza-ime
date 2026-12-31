@@ -18,32 +18,9 @@ use libakaza::user_side_data::encryption_key::load_or_create_default_encryption_
 use libakaza::user_side_data::user_data::UserData;
 
 use crate::candidate_window::CandidateWindow;
+use crate::dll_log as log;
 use crate::edit_session::EditSession;
 use crate::input_state::{InputMode, InputState};
-
-// ---------------------------------------------------------------------------
-// ログ
-// ---------------------------------------------------------------------------
-
-#[cfg(debug_assertions)]
-fn log(msg: &str) {
-    use std::io::Write;
-    let path = dirs::data_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("akaza")
-        .join("ime_log.txt");
-    if let Ok(mut f) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&path)
-    {
-        let _ = writeln!(f, "{msg}");
-        let _ = f.flush();
-    }
-}
-
-#[cfg(not(debug_assertions))]
-fn log(_msg: &str) {}
 
 // ---------------------------------------------------------------------------
 // CompositionSink
